@@ -176,6 +176,43 @@ The study estimates **risk propensity and relative priority**. It is explicitly 
 Do not add features that drift into these. Deep learning is **deliberately excluded** — with the
 expected sample size it would be unidentifiable and uninterpretable. Do not add a neural network.
 
+### 2.4 Reference freshness (standing rule — every session)
+
+The bibliography is kept in step with three external sources: **Zotero** (the reference manager of
+record), **OpenAlex** (primary metadata verifier) and **Semantic Scholar** (independent second
+index). Any session that touches the literature — adds a citation, edits `references/library.bib`,
+drafts a chapter or the manuscript, or prepares a references-related commit — must, before it
+finishes:
+
+1. Run both scripts through their thin entrypoints:
+   `python -m scripts.verify_references --config configs/references.yaml` and then
+   `python -m scripts.sync_zotero --config configs/references.yaml --plan`.
+   Both are public-tier calls (published bibliographic metadata plus a local Zotero). They must
+   never touch `data/`, and no ZMA content may be sent to either index.
+2. Confirm the dated report `docs/04-thesis/04_reference_sync_status_v1.md` is current. **That
+   report is the tracking record** for reference work: the run is regenerated in place with a new
+   date, and a superseded copy goes to `archive/` (§6.1). Development progress on the reference
+   tooling is recorded there and in `references/README.md` — not in a scratch file.
+3. Report the outcome in the session summary — verified / verified-with-notes / disputed /
+   unverified, plus the Zotero present-versus-missing count — so drift between sessions is visible.
+
+Hard limits:
+
+- **Never let a script rewrite `references/library.bib`.** Its keys are cited from the thesis text,
+  so a verified discrepancy is a decision for the candidate, recorded in the status report, not an
+  automatic edit.
+- **Never store an API key or a token.** `SEMANTIC_SCHOLAR_API_KEY`, `ZOTERO_LOCAL_API_KEY` and
+  `REFERENCE_MAILTO` come from the environment only; `configs/references.yaml` references them as
+  `${VAR}` and contains no absolute path.
+- **Never treat one index as authoritative.** An entry is verified when OpenAlex **and** Semantic
+  Scholar both agree with it; a warning from one index that the other contradicts is recorded as a
+  note, not hidden.
+- **Never present a cached or partial run as a fresh verification.** If an endpoint is unreachable
+  or rate-limited, say so and record the run as partial. The response cache lives in
+  `outputs/reports/` (git-ignored) and must be deleted after any parser change.
+- A disputed entry that cannot be resolved from the indexes stays disputed: do not "fix" it to make
+  the report read clean (§2.2).
+
 ---
 
 ## 3. Repository layout
@@ -208,6 +245,7 @@ zanzibar-passenger-ferry-risk-assessment/
 │
 ├── references/                    # literature (tracked, no data)
 │   ├── library.bib                # BibTeX exported from the reference manager
+│   ├── README.md                  # reference-management workflow, rules, last-run status
 │   └── notes/                     # one note per source: <author><year>-<slug>.md
 │
 ├── data/                          # GIT-IGNORED — ZMA records live here
@@ -223,6 +261,7 @@ zanzibar-passenger-ferry-risk-assessment/
 │   ├── data/                      # inventory, audit, extraction, validation
 │   ├── features/                  # FSA taxonomy + feature engineering
 │   ├── models/                    # train, evaluate, interpret, sensitivity
+│   ├── references/                # bibliography verification: OpenAlex, Semantic Scholar, Zotero
 │   ├── scoring/                   # vessel risk-scoring instrument
 │   └── reporting/                 # figures + tables writer
 │
@@ -290,6 +329,8 @@ python -m pytest -q                                          # run tests
 python -m ruff check .                                       # lint
 python -m ruff format .                                      # format
 python -m scripts.build_dataset --config configs/base.yaml   # one pipeline step
+python -m scripts.verify_references --config configs/references.yaml   # verify library.bib (OpenAlex + Semantic Scholar)
+python -m scripts.sync_zotero --config configs/references.yaml --plan  # what Zotero is missing
 jupyter lab notebooks/                                       # exploration
 Select-String -Path .clineignore -Pattern '^data/|^outputs/'           # check the precaution file still lists the confidential paths
 ```
@@ -430,6 +471,8 @@ A change is complete when:
 - [ ] `python -m pytest -q` passes
 - [ ] New columns/variables are reflected in the data dictionary
 - [ ] New citations are in `references/library.bib`
+- [ ] Reference freshness re-checked per §2.4: `verify_references` and `sync_zotero --plan` run,
+      `docs/04-thesis/04_reference_sync_status_v1.md` current, outcome reported
 - [ ] New figures/tables regenerate from a script, and filenames follow §6.1
 - [ ] No leakage introduced: predictors still recorded at inspection time, preprocessing still
       inside the CV pipeline, CV still grouped by vessel
@@ -464,6 +507,14 @@ Tracked here so an agent does not "rediscover" them and so nobody assumes they a
 5. **`CITATION.cff` carries unresolved metadata.** No DOI, release date, ORCID iD or thesis-deposit
    identifier exists yet; each is marked `TODO` in the file rather than guessed. The ZMA dataset is
    confidential and must never be listed there as an available dataset.
+6. **Zotero library is behind `library.bib`, and two entries are disputed.** The last verification
+   run (30 December 2026, `docs/04-thesis/04_reference_sync_status_v1.md`) resolved all 42 DOIs in
+   both OpenAlex and Semantic Scholar but found:
+   `kikuruzo2024` — both indexes report 2026 and one author, the entry says 2024 and two authors;
+   `worldwideferrysafetyassociation2016` — the corporate author is listed twice in `library.bib`.
+   Zotero holds 15 of the 42 entries; the other 27 are added by
+   `python -m scripts.sync_zotero --apply`, which needs a local API key (`ZOTERO_LOCAL_API_KEY`) and
+   Zotero running. Until then `--check` exits non-zero by design.
 
 ### Resolved during infrastructure establishment
 
