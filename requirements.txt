@@ -29,6 +29,10 @@ shap==0.54.1
 # --- Reporting ---------------------------------------------------------------
 matplotlib==3.11.2
 
+# --- Configuration -----------------------------------------------------------
+# Read by ferry_risk.references.settings for configs/references.yaml.
+PyYAML==6.0.3
+
 # --- Development tooling (AGENTS.md §4.2, §8) --------------------------------
 pytest==9.2.0
 ruff==0.17.8
