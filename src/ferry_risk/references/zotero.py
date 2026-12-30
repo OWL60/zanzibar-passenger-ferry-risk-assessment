@@ -513,7 +513,7 @@ def collect_items(
         transport=transport, base_url=api_url, library=library, api_key=api_key
     )
     if prefer in {"auto", "api"} and client.available():
-        return (client.fetch_items(), f"Zotero local API {api_url.rstrip('/')}/{library}")
+        return (client.fetch_items(), f"local API at {api_url.rstrip('/')}/{library}")
     if prefer == "api":
         raise ZoteroError(
             "the Zotero local API did not answer; start Zotero and enable Settings > Advanced > "
@@ -521,6 +521,7 @@ def collect_items(
         )
     if sqlite_path is None:
         raise ZoteroError("no Zotero database path configured for the sqlite fallback")
-    return (ZoteroSqliteReader(sqlite_path).fetch_items(), f"Zotero database {sqlite_path}")
+    # The label reaches a tracked report, so it names the file only and never its directory.
+    return (ZoteroSqliteReader(sqlite_path).fetch_items(), f"read-only copy of {sqlite_path.name}")
 
 

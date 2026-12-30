@@ -85,7 +85,7 @@ def render_status_report(
     str
         The Markdown document, newline-terminated.
     """
-    origin = f"Zotero library {zotero_origin}" if zotero_origin else "Zotero not read"
+    origin = f"Zotero ({zotero_origin})" if zotero_origin else "Zotero not read"
     header = [
         "# Reference sync status (v1)",
         "",

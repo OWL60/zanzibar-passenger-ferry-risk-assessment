@@ -20,6 +20,7 @@ from ferry_risk.references.zotero import (
     ZoteroError,
     ZoteroLocalClient,
     ZoteroSqliteReader,
+    collect_items,
     payload_from_reference,
     split_author,
 )
@@ -231,3 +232,20 @@ def test_sqlite_reader_reports_a_missing_database() -> None:
         assert "not found" in str(error)
     else:
         raise AssertionError("the reader accepted a missing database")
+
+
+def test_collect_items_labels_the_local_api_origin() -> None:
+    transport = _StubTransport([HttpResult(200, [], ""), HttpResult(200, [], "")])
+    items, origin = collect_items(transport)
+    assert items == []
+    assert origin == "local API at http://localhost:23119/api/users/0"
+
+
+def test_collect_items_reports_the_database_without_its_directory() -> None:
+    with tempfile.TemporaryDirectory() as temporary:
+        path = Path(temporary) / "zotero.sqlite"
+        _synthetic_zotero_database(path)
+        transport = _StubTransport([HttpResult(0, None, "connection refused")])
+        items, origin = collect_items(transport, sqlite_path=path, prefer="auto")
+    assert len(items) == 1
+    assert origin == "read-only copy of zotero.sqlite"
