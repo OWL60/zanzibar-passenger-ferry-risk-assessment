@@ -66,9 +66,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--cache-hours",
         type=float,
         default=0.0,
-        help="reuse cached responses younger than this many hours (0 = always refetch)",
+        help=(
+            "reuse cached responses younger than this many hours (0 = always refetch); "
+            "ignored with --offline"
+        ),
     )
-    parser.add_argument("--offline", action="store_true", help="use the cache only; no network")
+    parser.add_argument(
+        "--offline", action="store_true", help="use the cache only, whatever its age; no network"
+    )
     parser.add_argument("--no-zotero", action="store_true", help="skip the Zotero comparison")
     parser.add_argument("--sleep", type=float, default=-1.0, help="override the inter-request pause")
     parser.add_argument("--strict", action="store_true", help="exit non-zero on a disputed entry")
@@ -85,6 +90,23 @@ def _load_cache(path: Path) -> dict[str, Any]:
     except json.JSONDecodeError:
         return {}
     return payload if isinstance(payload, dict) else {}
+
+
+def cache_max_age(args: argparse.Namespace) -> float:
+    """Return the maximum cache age in hours that applies to this run.
+
+    Parameters
+    ----------
+    args : argparse.Namespace
+        Parsed options from :func:`parse_args`.
+
+    Returns
+    -------
+    float
+        ``inf`` under ``--offline``, which reuses whatever the cache holds, or
+        ``--cache-hours`` otherwise (``0`` meaning always refetch).
+    """
+    return float("inf") if args.offline else args.cache_hours
 
 
 def _cached(cache: dict[str, Any], key: str, max_age_hours: float) -> Observation | None:
@@ -143,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         references = references[: args.limit]
 
     cache = _load_cache(settings.paths.api_cache)
+    max_age = cache_max_age(args)
     pause = settings.http.inter_request_seconds if args.sleep < 0 else args.sleep
 
     transport = JsonHttpTransport(
@@ -172,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
         contacted_network = False
         for name, client in clients.items():
             key = f"{name}:{reference.doi}"
-            observation = _cached(cache, key, args.cache_hours)
+            observation = _cached(cache, key, max_age)
             if observation is None:
                 if args.offline:
                     observation = Observation(
