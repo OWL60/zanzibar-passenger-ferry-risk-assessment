@@ -1,0 +1,63 @@
+# Citation metadata for this repository.
+# CFF 1.2.0 — https://citation-file-format.github.io/
+#
+# ONLY the metadata below is confirmed. Anything marked TODO is deliberately
+# left out rather than guessed: no DOI, no release date, no ORCID, and no
+# thesis-deposit identifier exists yet. Fill these in when they are real.
+cff-version: 1.2.0
+message: >-
+  This repository accompanies an MMEM research thesis. If you use the code or
+  the derived results, please cite the thesis and the software as described
+  below.
+
+title: >-
+  Data-Constrained Risk Assessment for Passenger Ferry Operations in Tanzania:
+  An Interpretable Machine-Learning Framework and a Zanzibar Case Study
+
+abstract: >-
+  Master of Marine Engineering Management (MMEM) research project at the Dar es
+  Salaam Maritime Institute (DMI), Tanzania. The study builds an FSA-consistent
+  risk-factor taxonomy for passenger ferry operations, audits Zanzibar Maritime
+  Authority (ZMA) inspection records, and develops an interpretable
+  machine-learning model (with calibration, SHAP interpretation and nested,
+  vessel-grouped cross-validation) together with a vessel risk-scoring
+  instrument. Results are reported for the Zanzibar Port (Malindi/Mtoni) case.
+
+type: software
+version: 0.1.0
+
+# Code licence only. The thesis text, figures and manuscripts are a separate
+# question that is not yet resolved: see AGENTS.md §9 and LICENSE.
+license: MIT
+
+authors:
+  - family-names: Hassan
+    given-names: Abdulrahim Muhammad
+    affiliation: "Dar es Salaam Maritime Institute (DMI), Tanzania"
+    # TODO: add `orcid` once the candidate's ORCID iD is confirmed.
+    # TODO: confirm the exact name form and affiliation string used on the thesis.
+
+repository-code: "https://github.com/OWL60/zanzibar-passenger-ferry-risk-assessment"
+
+keywords:
+  - maritime safety
+  - formal safety assessment
+  - risk assessment
+  - passenger ferries
+  - interpretable machine learning
+  - Zanzibar
+  - Tanzania
+
+# -----------------------------------------------------------------------------
+# UNRESOLVED METADATA — do not invent values; add them when they exist
+# -----------------------------------------------------------------------------
+# TODO: `doi:` — no DOI has been assigned to the software release.
+# TODO: `date-released:` — set on the first tagged release.
+# TODO: `identifiers:` — add the Zenodo (or institutional repository) DOI on release.
+# TODO: `preferred-citation:` — add a `type: thesis` entry once the thesis is
+#       deposited; it must carry the deposit URL and date.
+# TODO: add thesis-text copyright/licence (see AGENTS.md §9 item on licensing)
+#       once the candidate decides between © candidate and CC-BY.
+# NOTE: the ZMA inspection dataset is confidential and under a data-sharing
+#       agreement. It is NOT citable, not redistributable and must not be
+#       described here as an available dataset.
