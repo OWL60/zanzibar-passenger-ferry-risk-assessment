@@ -1,0 +1,30 @@
+# .clineignore — ADDITIONAL PRECAUTION, NOT A SECURITY BOUNDARY.
+# It filters automatic file loading and context indexing only; an explicit
+# file reference, shell command or tool-call argument can bypass it.
+# The actual control for cloud-hosted models is an OS-level barrier
+# (separate user account, or isolated VM/container with data/ not mounted).
+# See AGENTS.md §2.1. This file is tracked in git on purpose.
+
+# Confidential data and derived outputs
+data/*
+!data/README.md
+outputs/*
+
+# Key, credential and mapping files anywhere in the tree
+*.key
+*.pem
+secrets.*
+.env
+.env.*
+*_key.csv
+*_key.json
+*key*.csv
+*key*.json
+*mapping*.csv
+*mapping*.json
+*_map.csv
+*_map.json
+
+# Local environments and caches
+**/.venv/
+**/__pycache__/

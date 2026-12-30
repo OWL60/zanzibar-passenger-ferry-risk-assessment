@@ -221,3 +221,66 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# =============================================================================
+# Research data governance — see AGENTS.md §2.1
+# -----------------------------------------------------------------------------
+# ZMA records are released under a data-sharing agreement. NOTHING under data/
+# may be committed except data/README.md, and nothing under outputs/ is
+# committed at all (it is regenerated from src/ + data/).
+#
+# Do not add an exception below without written authorisation from the
+# supervisor, and never use `git add -f` on any path matched here.
+# =============================================================================
+
+# Confidential research data: everything except the rules file
+data/*
+!data/README.md
+
+# Generated outputs: figures, tables, fitted models, derived reports
+outputs/*
+
+# --- Credentials, keys and re-identification material -----------------------
+# The vessel/operator pseudonymisation key must never enter version control.
+*.key
+*.pem
+*.p12
+*.pfx
+*.kdbx
+*.asc
+*.gpg
+*_key.csv
+*key*.csv
+*key*.json
+# Any file that looks like a re-identification map, wherever it sits.
+# A legitimate schema mapping document needs an explicit `!` exception.
+*mapping*.csv
+*mapping*.json
+*_map.csv
+*_map.json
+pseudonym*.csv
+pseudonym*.json
+
+# --- Binary data exports that may carry real records -------------------------
+# Synthetic test fixtures under tests/ must therefore be CSV or JSON, not these.
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.joblib
+*.npy
+*.npz
+
+# --- Virtual environments and local scratch state ----------------------------
+.venv*/
+.jupyter/
+.ipython/
+.tmp/
+tmp/
+scratch/
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini
