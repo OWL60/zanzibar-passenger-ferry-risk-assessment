@@ -1,0 +1,37 @@
+# =============================================================================
+# Research stack — pinned (AGENTS.md §4.3).
+#
+# This is the canonical environment for every reported result. Keep in sync
+# with the [project] dependencies in pyproject.toml. Do not widen a pin without
+# recording the reason in the commit message.
+#
+# Interpreter: Python 3.12 or 3.14. Every pin below declares
+# requires_python >= 3.12, so one pin set serves both.
+#
+#   python -m venv .venv
+#   .\.venv\Scripts\Activate.ps1
+#   python -m pip install -r requirements.txt
+#
+# If Python 3.14 cannot resolve a dependency, build the venv on 3.12 instead:
+#   py -3.12 -m venv .venv
+# =============================================================================
+
+# --- Core numerical and tabular stack ----------------------------------------
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+
+# --- Modelling ---------------------------------------------------------------
+statsmodels==0.15.0
+scikit-learn==1.10.0
+shap==0.54.1
+
+# --- Reporting ---------------------------------------------------------------
+matplotlib==3.11.2
+
+# --- Development tooling (AGENTS.md §4.2, §8) --------------------------------
+pytest==9.2.0
+ruff==0.17.8
+
+# --- Exploration -------------------------------------------------------------
+jupyter==1.1.1

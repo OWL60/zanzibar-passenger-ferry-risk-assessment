@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ferry-risk"
+version = "0.1.0"
+description = "Interpretable machine-learning framework for data-constrained risk assessment of passenger ferry operations in Tanzania, with a Zanzibar case study."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Abdulrahim Muhammad Hassan" },
+]
+keywords = [
+    "maritime safety",
+    "formal safety assessment",
+    "passenger ferries",
+    "machine learning",
+    "Zanzibar",
+    "Tanzania",
+]
+classifiers = [
+    "Private :: Do Not Upload",
+]
+
+# Pinned to match requirements.txt (AGENTS.md §4.3).
+dependencies = [
+    "numpy==2.5.5",
+    "pandas==3.1.2",
+    "scipy==1.18.1",
+    "statsmodels==0.15.0",
+    "scikit-learn==1.10.0",
+    "shap==0.54.1",
+    "matplotlib==3.11.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+    "jupyter==1.1.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# --- pytest ------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "needs_data: requires the ZMA dataset; deselected unless it is present locally",
+]
+
+# --- ruff --------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # pyflakes
+    "W",   # pycodestyle warnings
+    "I",   # import sorting
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "D",   # pydocstyle — AGENTS.md §5.1 requires NumPy-style docstrings
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D103"]
