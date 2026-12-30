@@ -1,0 +1,57 @@
+# Reference verification and Zotero sync (AGENTS.md §4.2, §4.3).
+#
+#   python -m scripts.verify_references --config configs/references.yaml
+#   python -m scripts.sync_zotero --config configs/references.yaml --plan
+#
+# Paths are relative to the repository root. ${VAR:-default} is expanded from the
+# environment at load time, so secrets are supplied from the environment and never
+# written here or into a report. No absolute path belongs in this file.
+version: 1
+
+http:
+  timeout_seconds: 30
+  max_attempts: 3
+  backoff_seconds: 1.5
+  # Semantic Scholar allows only a few unauthenticated requests per second; the
+  # pause between records keeps a 42-entry run well inside the public limit.
+  inter_request_seconds: 1.1
+  user_agent: "zanzibar-passenger-ferry-risk-assessment/0.1 (reference verification)"
+
+sources:
+  # Search database of record for the literature matrix
+  # (docs/04-thesis/03_literature_search_log_v1.md). No key required.
+  openalex:
+    enabled: true
+    base_url: "https://api.openalex.org"
+    # OpenAlex "polite pool" contact address; set REFERENCE_MAILTO to your
+    # institutional address. Left empty the request is still served, outside the
+    # polite pool.
+    mailto: "${REFERENCE_MAILTO:-}"
+
+  # Independent second index used to confirm each DOI resolves to the same paper.
+  semantic_scholar:
+    enabled: true
+    base_url: "https://api.semanticscholar.org/graph/v1"
+    api_key_env: "SEMANTIC_SCHOLAR_API_KEY"
+    fields: "title,year,venue,journal,externalIds,authors,publicationDate,citationCount"
+
+zotero:
+  # Zotero is the reference manager of record; references/library.bib carries the
+  # citation keys the thesis uses. The local API answers only while Zotero is
+  # running and Settings > Advanced > "Allow other applications on this computer to
+  # communicate with Zotero" is enabled.
+  local_api_base_url: "http://localhost:23119/api"
+  library: "users/0"
+  # Writing to Zotero (Zotero 10+) needs a local API key granted through Zotero's
+  # confirmation dialog. Set the variable named here; never store the key.
+  api_key_env: "ZOTERO_LOCAL_API_KEY"
+  # Read-only fallback used when Zotero is closed. Reading never modifies the file.
+  sqlite_path: "${USERPROFILE:-${HOME:-}}/Zotero/zotero.sqlite"
+  prefer: "auto"          # auto | api | sqlite
+
+paths:
+  bib: "references/library.bib"
+  verification_json: "outputs/reports/reference_verification_v1.json"
+  verification_report: "docs/04-thesis/04_reference_sync_status_v1.md"
+  api_cache: "outputs/reports/reference_api_cache.json"
+  zotero_plan: "outputs/reports/zotero_sync_plan_v1.json"
